@@ -62,3 +62,30 @@ func (mc *MovieController) GetByTitle(c *gin.Context) {
 		Data: movie,
 	})
 }
+
+func (mc *MovieController) GetBySearch(c *gin.Context) {
+	g := c.Query("genre")
+	
+	if g != "" {
+		mc.GetAllByGenre(c, g)
+		return
+	}
+}
+
+func (mc *MovieController) GetAllByGenre(c *gin.Context ,g string) {
+	movies, err := mc.ms.GetAllByGenre(c.Request.Context(), g)
+
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, dto.Response{
+			Msg: err.Error(),
+			Success: false,
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, dto.Response{
+		Msg: "ok",
+		Success: true,
+		Data: movies,
+	})
+}

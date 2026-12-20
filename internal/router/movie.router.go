@@ -17,6 +17,7 @@ func InitMovieRouter(srv *gin.Engine, pool *pgxpool.Pool) {
 	{
 		movies := api.Group("/movies")
 		movies.GET("/:id", MovieController.GetById)
-		movies.GET("/search", MovieController.GetByTitle)
+		// movies.GET("/search", MovieController.GetByTitle)
+		movies.GET("/search", MovieController.GetBySearch)
 	}
 }

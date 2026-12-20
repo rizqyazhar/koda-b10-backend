@@ -24,3 +24,7 @@ func (ms *MovieService) GetById(ctx context.Context, id int) (model.Movie, error
 func (ms *MovieService) GetByTitle(ctx context.Context, title string) (model.Movie, error) {
 	return ms.mr.GetByTitle(ctx, title)
 }
+
+func (ms *MovieService) GetAllByGenre(ctx context.Context, genre string) ([]model.Movie, error) {
+	return ms.mr.GetAllByGenre(ctx, genre)
+}

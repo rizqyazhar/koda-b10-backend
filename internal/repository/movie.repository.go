@@ -47,3 +47,27 @@ func (mr *MovieRepository) GetByTitle(ctx context.Context, title string) (model.
 
 	return movie, nil
 }
+
+func (mr *MovieRepository) GetAllByGenre(ctx context.Context, genre string) ([]model.Movie, error) {
+	var movies []model.Movie
+
+	sql := "SELECT m.id, m.title, m.release_date, m.rating, g.name AS genre, CONCAT(d.first_name, ' ',d.last_name) AS director FROM movies m JOIN genres g ON m.genre_id = g.id JOIN directors d ON m.director_id = d.id WHERE g.name=$1"
+
+	args := []any{genre}
+	rows, err := mr.pool.Query(ctx, sql, args...)
+
+	if err != nil {
+		log.Println(err.Error())
+		return []model.Movie{}, errors.New("Internal server error")
+	}
+
+	for rows.Next() {
+		var movie model.Movie
+		if err := rows.Scan(&movie.Id, &movie.Title, &movie.Release_date, &movie.Rating, &movie.Genre, &movie.Director); err != nil {
+			log.Println(err.Error())
+			return []model.Movie{}, errors.New("Internal server error")
+		}
+		movies = append(movies, movie)
+	}
+	return movies, nil
+}
