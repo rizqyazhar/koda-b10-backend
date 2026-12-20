@@ -1,0 +1,22 @@
+@HOST=localhost:8000
+
+POST /login
+Host: {{HOST}}
+Content-Type: application/json
+
+{
+  "email": "johh@gmail.com",
+  "password": "1234567"
+}
+
+###
+
+POST /register
+Host: {{HOST}}
+Content-Type: application/json
+
+{
+  "name": "",
+  "email": "joshgmail.com",
+  "password": "12344"
+}
