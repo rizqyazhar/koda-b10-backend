@@ -1,0 +1,22 @@
+package service
+
+import (
+	"context"
+
+	"github.com/rizqyazhar/koda-b10-backend/internal/model"
+	"github.com/rizqyazhar/koda-b10-backend/internal/repository"
+)
+
+type MovieService struct{
+	mr *repository.MovieRepository
+}
+
+func NewMovieService(mr *repository.MovieRepository) *MovieService {
+	return &MovieService{
+		mr: mr,
+	}
+}
+
+func (ms *MovieService) GetById(ctx context.Context, id int) (model.Movie, error) {
+	return ms.mr.GetById(ctx, id)
+}

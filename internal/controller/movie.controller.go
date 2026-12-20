@@ -1,0 +1,44 @@
+package controller
+
+import (
+	"log"
+	"net/http"
+	"strconv"
+
+	"github.com/gin-gonic/gin"
+	"github.com/rizqyazhar/koda-b10-backend/internal/dto"
+	"github.com/rizqyazhar/koda-b10-backend/internal/service"
+)
+
+type MovieController struct {
+	ms *service.MovieService
+}
+
+func NewMovieController(ms *service.MovieService) *MovieController {
+	return &MovieController{
+		ms: ms,
+	}
+}
+
+func (mc *MovieController) GetById(c *gin.Context) {
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		log.Println(err.Error())
+	}
+
+	movie, err := mc.ms.GetById(c.Request.Context(), id)
+
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, dto.Response{
+			Msg: err.Error(),
+			Success: false,
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, dto.Response{
+		Msg: "ok",
+		Success: true,
+		Data: movie,
+	})
+}

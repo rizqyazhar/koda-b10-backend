@@ -20,3 +20,8 @@ Content-Type: application/json
   "email": "joshgmail.com",
   "password": "12344"
 }
+
+###
+
+GET /movie/1
+Host: {{HOST}}

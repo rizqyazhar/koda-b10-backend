@@ -1,0 +1,34 @@
+package repository
+
+import (
+	"context"
+	"errors"
+	"log"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/rizqyazhar/koda-b10-backend/internal/model"
+)
+
+type MovieRepository struct{
+	pool *pgxpool.Pool
+}
+
+func NewMovieRepository(pool *pgxpool.Pool) *MovieRepository {
+	return &MovieRepository{
+		pool: pool,
+	}
+}
+
+func (mr *MovieRepository) GetById(ctx context.Context, id int) (model.Movie, error) {
+	var movie model.Movie
+	sql := "SELECT m.id, m.title, m.release_date, m.rating, g.name AS genre, CONCAT(d.first_name, ' ',d.last_name) AS director FROM movies m JOIN genres g ON m.genre_id = g.id JOIN directors d ON m.director_id = d.id WHERE m.id=$1"
+	args := []any{id}
+	row := mr.pool.QueryRow(ctx, sql, args...)
+
+	if err := row.Scan(&movie.Id, &movie.Title, &movie.Release_date, &movie.Rating, &movie.Genre, &movie.Director); err != nil {
+		log.Println(err.Error())
+		return model.Movie{}, errors.New("Internal server error")
+	}
+
+	return movie, nil
+}
