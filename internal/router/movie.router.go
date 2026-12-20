@@ -9,12 +9,14 @@ import (
 )
 
 func InitMovieRouter(srv *gin.Engine, pool *pgxpool.Pool) {
-	movieRouter := srv.Group("movie")
-
 	movieRepository := repository.NewMovieRepository(pool)
 	movieService := service.NewMovieService(movieRepository)
 	MovieController := controller.NewMovieController(movieService)
-
-	movieRouter.GET("/:id", MovieController.GetById)
-	movieRouter.GET("/search", MovieController.GetByTitle)
+	
+	api := srv.Group("api")
+	{
+		movies := api.Group("/movies")
+		movies.GET("/:id", MovieController.GetById)
+		movies.GET("/search", MovieController.GetByTitle)
+	}
 }
