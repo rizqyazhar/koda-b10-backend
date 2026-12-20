@@ -24,13 +24,13 @@ type Login struct {
 }
 
 func main() {
-	router := gin.Default()
+	srv := gin.Default()
 
-	router.POST("/login", login)
+	srv.POST("/login", login)
 
-	router.POST("/register", register)
+	srv.POST("/register", register)
 
-	router.Run("localhost:8000")
+	srv.Run("localhost:8000")
 }
 
 func register(c *gin.Context) {
