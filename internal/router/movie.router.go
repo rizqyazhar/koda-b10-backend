@@ -16,4 +16,5 @@ func InitMovieRouter(srv *gin.Engine, pool *pgxpool.Pool) {
 	MovieController := controller.NewMovieController(movieService)
 
 	movieRouter.GET("/:id", MovieController.GetById)
+	movieRouter.GET("/search", MovieController.GetByTitle)
 }

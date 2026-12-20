@@ -21,7 +21,12 @@ Content-Type: application/json
   "password": "12344"
 }
 
-###
+### get movie by id
 
 GET /movie/1
+Host: {{HOST}}
+
+### get movie by title
+
+GET /movie/search?title=The%20Matrix
 Host: {{HOST}}

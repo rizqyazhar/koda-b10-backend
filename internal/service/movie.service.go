@@ -20,3 +20,7 @@ func NewMovieService(mr *repository.MovieRepository) *MovieService {
 func (ms *MovieService) GetById(ctx context.Context, id int) (model.Movie, error) {
 	return ms.mr.GetById(ctx, id)
 }
+
+func (ms *MovieService) GetByTitle(ctx context.Context, title string) (model.Movie, error) {
+	return ms.mr.GetByTitle(ctx, title)
+}

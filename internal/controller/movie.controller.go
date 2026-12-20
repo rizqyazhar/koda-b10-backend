@@ -42,3 +42,23 @@ func (mc *MovieController) GetById(c *gin.Context) {
 		Data: movie,
 	})
 }
+
+func (mc *MovieController) GetByTitle(c *gin.Context) {
+	t := c.Query("title")
+
+	movie, err := mc.ms.GetByTitle(c.Request.Context(), t)
+
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, dto.Response{
+			Msg: err.Error(),
+			Success: false,
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, dto.Response{
+		Msg: "ok",
+		Success: true,
+		Data: movie,
+	})
+}
