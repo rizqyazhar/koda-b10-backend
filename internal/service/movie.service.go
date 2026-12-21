@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 
+	"github.com/rizqyazhar/koda-b10-backend/internal/dto"
 	"github.com/rizqyazhar/koda-b10-backend/internal/model"
 	"github.com/rizqyazhar/koda-b10-backend/internal/repository"
 )
@@ -27,4 +28,8 @@ func (ms *MovieService) GetByTitle(ctx context.Context, title string) (model.Mov
 
 func (ms *MovieService) GetAllByGenre(ctx context.Context, genre string) ([]model.Movie, error) {
 	return ms.mr.GetAllByGenre(ctx, genre)
+}
+
+func (ms *MovieService) AddNewMovie(ctx context.Context, newMovieRes dto.NewMovie) error {
+	return ms.mr.AddNewMovie(ctx, newMovieRes)
 }

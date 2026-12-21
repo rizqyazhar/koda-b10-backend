@@ -6,6 +6,7 @@ import (
 	"strconv"
 
 	"github.com/gin-gonic/gin"
+	"github.com/gin-gonic/gin/binding"
 	"github.com/rizqyazhar/koda-b10-backend/internal/dto"
 	"github.com/rizqyazhar/koda-b10-backend/internal/service"
 )
@@ -90,5 +91,43 @@ func (mc *MovieController) GetAllByGenre(c *gin.Context ,g string) {
 		Msg: "ok",
 		Success: true,
 		Data: movies,
+	})
+}
+
+func (mc *MovieController) AddNewMovie(c *gin.Context) {
+	var newMovieRes dto.NewMovie
+
+	permissionHeader := c.GetHeader("x-permission")
+
+	if permissionHeader != "manage" {
+		c.JSON(http.StatusBadRequest, dto.Response{
+			Msg: "Header invalid",
+			Success: false,
+		})
+		return
+	}
+
+	if err := c.ShouldBindWith(&newMovieRes, binding.JSON); err != nil {
+		log.Println(err.Error())
+		c.JSON(http.StatusOK, dto.Response{
+			Msg: "Internal server error",
+			Success: false,
+		})
+		return
+	}
+
+	err := mc.ms.AddNewMovie(c, newMovieRes)
+
+	if err != nil {
+		c.JSON(http.StatusOK, dto.Response{
+			Msg: err.Error(),
+			Success: false,
+		})
+	}
+
+	c.JSON(http.StatusOK, dto.Response{
+		Msg: "ok",
+		Success: true,
+		Data: newMovieRes,
 	})
 }
