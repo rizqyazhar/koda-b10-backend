@@ -95,7 +95,7 @@ func (mc *MovieController) GetAllByGenre(c *gin.Context ,g string) {
 }
 
 func (mc *MovieController) AddNewMovie(c *gin.Context) {
-	var newMovieRes dto.NewMovie
+	var newMovieRes dto.UpdateMovie
 
 	permissionHeader := c.GetHeader("x-permission")
 

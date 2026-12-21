@@ -73,7 +73,7 @@ func (mr *MovieRepository) GetAllByGenre(ctx context.Context, genre string) ([]m
 	return movies, nil
 }
 
-func (mr *MovieRepository) AddNewMovie(ctx context.Context, newMovieRes dto.NewMovie) error {
+func (mr *MovieRepository) AddNewMovie(ctx context.Context, newMovieRes dto.UpdateMovie) error {
 	sql := "INSERT INTO movies (title, release_date, rating, director_id, genre_id) VALUES ($1, $2, $3, $4, $5)"
 
 	args := []any{newMovieRes.Title, newMovieRes.Release_date, newMovieRes.Rating, newMovieRes.Director_id, newMovieRes.Genre_id}

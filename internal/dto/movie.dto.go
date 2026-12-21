@@ -2,7 +2,7 @@ package dto
 
 import "time"
 
-type NewMovie struct {
+type UpdateMovie struct {
 	Title        string    `json:"title"`
 	Release_date time.Time `json:"release_date"`
 	Rating       int       `json:"rating"`
