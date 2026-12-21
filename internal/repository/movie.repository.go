@@ -87,3 +87,18 @@ func (mr *MovieRepository) AddNewMovie(ctx context.Context, newMovieRes dto.Upda
 
 	return nil
 }
+
+func (mr *MovieRepository) EditMovie(ctx context.Context, editMovieRes dto.UpdateMovie, id int) error {
+	sql := "UPDATE movies SET title = $1, release_date = $2, rating = $3, genre_id = $4, director_id = $5 WHERE id = $6;"
+
+	args := []any{editMovieRes.Title, editMovieRes.Release_date, editMovieRes.Rating, editMovieRes.Director_id, editMovieRes.Genre_id, id}
+
+	_, err := mr.pool.Exec(ctx, sql, args...)
+	
+	if err != nil {
+		log.Println(err.Error())
+		return errors.New("Internal server error")
+	}
+
+	return nil
+}

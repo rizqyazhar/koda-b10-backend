@@ -33,3 +33,7 @@ func (ms *MovieService) GetAllByGenre(ctx context.Context, genre string) ([]mode
 func (ms *MovieService) AddNewMovie(ctx context.Context, newMovieRes dto.UpdateMovie) error {
 	return ms.mr.AddNewMovie(ctx, newMovieRes)
 }
+
+func (ms *MovieService) EditMovie(ctx context.Context, editMovieRes dto.UpdateMovie, id int) error {
+	return ms.mr.EditMovie(ctx, editMovieRes, id)
+}

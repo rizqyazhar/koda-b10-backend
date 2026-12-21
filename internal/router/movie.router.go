@@ -20,5 +20,7 @@ func InitMovieRouter(srv *gin.Engine, pool *pgxpool.Pool) {
 		movies.GET("/search", MovieController.GetBySearch)
 
 		movies.POST("/", MovieController.AddNewMovie)
+
+		movies.PATCH("/edit/:id", MovieController.EditMovie)
 	}
 }

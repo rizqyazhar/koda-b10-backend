@@ -131,3 +131,49 @@ func (mc *MovieController) AddNewMovie(c *gin.Context) {
 		Data: newMovieRes,
 	})
 }
+
+func (mc *MovieController) EditMovie(c *gin.Context) {
+	id, errConv := strconv.Atoi(c.Param("id"))
+
+	if errConv != nil {
+		log.Println(errConv.Error())
+		return
+	} 
+	
+	var editMovieRes dto.UpdateMovie
+
+	permissionHeader := c.GetHeader("x-permission")
+
+	if permissionHeader != "manage" {
+		c.JSON(http.StatusBadRequest, dto.Response{
+			Msg: "Header invalid",
+			Success: false,
+		})
+		return
+	}
+
+	if err := c.ShouldBindWith(&editMovieRes, binding.JSON); err != nil {
+		log.Println(err.Error())
+		c.JSON(http.StatusOK, dto.Response{
+			Msg: "Internal server error",
+			Success: false,
+		})
+		return
+	}
+
+	err := mc.ms.EditMovie(c, editMovieRes, id)
+
+	if err != nil {
+		c.JSON(http.StatusOK, dto.Response{
+			Msg: err.Error(),
+			Success: false,
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, dto.Response{
+		Msg: "ok",
+		Success: true,
+		Data: editMovieRes,
+	})
+}
