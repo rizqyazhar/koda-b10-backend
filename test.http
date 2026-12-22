@@ -11,14 +11,14 @@ Content-Type: application/json
 
 ###
 
-POST /register
+POST /auth/register
 Host: {{HOST}}
 Content-Type: application/json
 
 {
-  "name": "",
-  "email": "joshgmail.com",
-  "password": "12344"
+  "fullname": "john",
+  "email": "josh@gmail.com",
+  "password": "1223334444"
 }
 
 ### get movie by id

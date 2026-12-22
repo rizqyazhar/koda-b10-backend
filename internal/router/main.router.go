@@ -7,8 +7,7 @@ import (
 
 
 func InitRouter(srv *gin.Engine, pool *pgxpool.Pool) {
-	InitLoginRouter(srv)
-	InitRegisterRouter(srv)
+	InitAuthRouter(srv, pool)
 	InitMovieRouter(srv, pool)
 }
 
