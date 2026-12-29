@@ -11,4 +11,6 @@ var (
 	ErrFailedLogin   = errors.New("failed to login")
 
 	ErrFailedReadUser   = errors.New("failed to read user")
+	ErrFailedUpdateUser = errors.New("failed to update user")
+	ErrEmptyUpdate = errors.New("at least one field must be updated")
 )

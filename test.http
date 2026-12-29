@@ -95,3 +95,25 @@ Content-Type: application/json
 GET /users/968e5e50-2bde-462b-80e6-9a62abeec5fc
 Host: {{HOST}}
 Authorization: hello
+
+### update user fullname
+
+PATCH /users/968e5e50-2bde-462b-80e6-9a62abeec5fc
+Host: {{HOST}}
+Authorization: hello
+Content-Type: application/json
+
+{
+  "fullname": "Aurel"
+}
+
+### update user password
+
+PATCH /users/968e5e50-2bde-462b-80e6-9a62abeec5fc
+Host: {{HOST}}
+Authorization: hello
+Content-Type: application/json
+
+{
+  "password": "new12345678"
+}

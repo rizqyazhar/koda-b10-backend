@@ -26,9 +26,11 @@ func (ur *UsersRepository) GetUserByID(ctx context.Context, id string) (model.Us
 		WHERE id = $1;
 	`
 
+	args := []any{id}
+
 	var user model.User
 
-	err := ur.pool.QueryRow(ctx, sql, id).Scan(
+	err := ur.pool.QueryRow(ctx, sql, args...).Scan(
 		&user.Id,
 		&user.Fullname,
 		&user.Email,
@@ -43,4 +45,38 @@ func (ur *UsersRepository) GetUserByID(ctx context.Context, id string) (model.Us
 	}
 
 	return user, nil
+}
+
+func (ur *UsersRepository) UpdateUser(
+	ctx context.Context,
+	id string,
+	fullname *string,
+	hashedPassword *string,
+) error {
+
+	sql := `
+		UPDATE users
+		SET
+			fullname = COALESCE($1, fullname),
+			password = COALESCE($2, password)
+		WHERE id = $3;
+	`
+
+	cmd, err := ur.pool.Exec(
+		ctx,
+		sql,
+		fullname,
+		hashedPassword,
+		id,
+	)
+
+	if err != nil {
+		return err
+	}
+
+	if cmd.RowsAffected() == 0 {
+		return pgx.ErrNoRows
+	}
+
+	return nil
 }

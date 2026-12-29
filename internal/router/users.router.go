@@ -18,4 +18,5 @@ func InitUsersRouter(srv *gin.Engine, pool *pgxpool.Pool) {
 	protected.Use(middleware.AuthMiddleware())
 
 	protected.GET("/users/:id", usersController.ReadUser)
+	protected.PATCH("/users/:id", usersController.UpdateUser)
 }

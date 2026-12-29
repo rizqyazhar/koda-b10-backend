@@ -3,11 +3,14 @@ package service
 import (
 	"context"
 	"errors"
+	"log"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/rizqyazhar/koda-b10-backend/internal/apierror"
+	"github.com/rizqyazhar/koda-b10-backend/internal/dto"
 	"github.com/rizqyazhar/koda-b10-backend/internal/model"
 	"github.com/rizqyazhar/koda-b10-backend/internal/repository"
+	"github.com/rizqyazhar/koda-b10-backend/pkg/a2id"
 )
 
 type UsersService struct {
@@ -31,4 +34,48 @@ func (us *UsersService) ReadUser(ctx context.Context, id string) (model.User, er
 	}
 
 	return user, nil
+}
+
+func (us *UsersService) UpdateUser(
+	ctx context.Context,
+	id string,
+	updateReq dto.UpdateUser,
+) error {
+
+	_, err := us.ur.GetUserByID(ctx, id)
+
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return apierror.ErrUserNotFound
+		}
+
+		return apierror.ErrFailedUpdateUser
+	}
+
+	if updateReq.Fullname == nil && updateReq.Password == nil {
+		return apierror.ErrEmptyUpdate
+	}
+
+	var hashedPassword *string
+
+	if updateReq.Password != nil {
+		hc := a2id.NewRecommendedHashConfig()
+
+		hash := hc.GenHash(*updateReq.Password)
+		hashedPassword = &hash
+	}
+
+	err = us.ur.UpdateUser(
+		ctx,
+		id,
+		updateReq.Fullname,
+		hashedPassword,
+	)
+
+	if err != nil {
+		log.Println("Update user error:", err)
+		return apierror.ErrFailedUpdateUser
+	}
+
+	return nil
 }
