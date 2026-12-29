@@ -1,0 +1,57 @@
+package controller
+
+import (
+	"errors"
+	"net/http"
+	"uuid"
+
+	"github.com/gin-gonic/gin"
+	"github.com/rizqyazhar/koda-b10-backend/internal/apierror"
+	"github.com/rizqyazhar/koda-b10-backend/internal/dto"
+	"github.com/rizqyazhar/koda-b10-backend/internal/service"
+)
+
+type UsersController struct {
+	us *service.UsersService
+}
+
+func NewUsersController(us *service.UsersService) *UsersController {
+	return &UsersController{
+		us: us,
+	}
+}
+
+func (uc *UsersController) ReadUser(c *gin.Context) {
+	 id := c.Param("id")
+
+  if _, err := uuid.Parse(id); err != nil {
+    c.JSON(http.StatusBadRequest, dto.Response{
+        Msg:     "invalid user id",
+        Success: false,
+    })
+    return
+  }
+
+	user, err := uc.us.ReadUser(c.Request.Context(), id)
+	if err != nil {
+		if errors.Is(err, apierror.ErrUserNotFound) {
+			c.JSON(http.StatusNotFound, dto.Response{
+				Msg:     "user not found",
+				Success: false,
+			})
+			return
+		}
+
+		c.JSON(http.StatusInternalServerError, dto.Response{
+			Msg:     "internal server error",
+			Success: false,
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, dto.Response{
+		Msg:     "get user success",
+		Success: true,
+		Data:    user,
+	})
+}

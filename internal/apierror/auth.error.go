@@ -9,4 +9,6 @@ var (
 	ErrUserNotFound  = errors.New("user not found")
 	ErrWrongPassword = errors.New("wrong password")
 	ErrFailedLogin   = errors.New("failed to login")
+
+	ErrFailedReadUser   = errors.New("failed to read user")
 )

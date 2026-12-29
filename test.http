@@ -89,3 +89,9 @@ Content-Type: application/json
   "email": "aurel@gmail.com",
   "password": "12345678"
 }
+
+### read user
+
+GET /users/968e5e50-2bde-462b-80e6-9a62abeec5fc
+Host: {{HOST}}
+Authorization: hello
