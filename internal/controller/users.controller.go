@@ -52,7 +52,11 @@ func (uc *UsersController) ReadUser(c *gin.Context) {
 	c.JSON(http.StatusOK, dto.Response{
 		Msg:     "get user success",
 		Success: true,
-		Data:    user,
+		Data:    dto.UserInfo{
+        ID:       user.Id,
+        Fullname: user.Fullname,
+        Email:    user.Email,
+    },
 	})
 }
 
