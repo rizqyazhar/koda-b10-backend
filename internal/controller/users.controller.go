@@ -107,3 +107,40 @@ func (uc *UsersController) UpdateUser(c *gin.Context) {
 		Success: true,
 	})
 }
+
+func (uc *UsersController) DeleteUser(c *gin.Context) {
+	id := c.Param("id")
+
+	if _, err := uuid.Parse(id); err != nil {
+		c.JSON(http.StatusBadRequest, dto.Response{
+			Msg:     "invalid user id",
+			Success: false,
+		})
+		return
+	}
+
+	err := uc.us.DeleteUser(c.Request.Context(), id)
+
+	if err != nil {
+		switch {
+		case errors.Is(err, apierror.ErrUserNotFound):
+			c.JSON(http.StatusNotFound, dto.Response{
+				Msg:     "user not found",
+				Success: false,
+			})
+
+		default:
+			c.JSON(http.StatusInternalServerError, dto.Response{
+				Msg:     "failed to delete user",
+				Success: false,
+			})
+		}
+
+		return
+	}
+
+	c.JSON(http.StatusOK, dto.Response{
+		Msg:     "account deleted successfully",
+		Success: true,
+	})
+}

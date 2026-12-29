@@ -13,4 +13,5 @@ var (
 	ErrFailedReadUser   = errors.New("failed to read user")
 	ErrFailedUpdateUser = errors.New("failed to update user")
 	ErrEmptyUpdate = errors.New("at least one field must be updated")
+	ErrFailedDeleteUser = errors.New("failed to delete user")
 )

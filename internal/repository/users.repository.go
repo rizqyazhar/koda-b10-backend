@@ -80,3 +80,22 @@ func (ur *UsersRepository) UpdateUser(
 
 	return nil
 }
+
+func (ur *UsersRepository) DeleteUser(
+	ctx context.Context,
+	id string,
+) error {
+
+	sql := `DELETE FROM users WHERE id = $1`
+
+	cmd, err := ur.pool.Exec(ctx, sql, id)
+	if err != nil {
+		return err
+	}
+
+	if cmd.RowsAffected() == 0 {
+		return pgx.ErrNoRows
+	}
+
+	return nil
+}

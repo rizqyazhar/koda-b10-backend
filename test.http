@@ -117,3 +117,10 @@ Content-Type: application/json
 {
   "password": "new12345678"
 }
+
+### logout
+
+POST /auth/logout
+Host: {{HOST}}
+Authorization: hello
+Content-Type: application/json

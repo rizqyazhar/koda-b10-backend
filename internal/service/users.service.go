@@ -79,3 +79,27 @@ func (us *UsersService) UpdateUser(
 
 	return nil
 }
+
+func (us *UsersService) DeleteUser(
+	ctx context.Context,
+	id string,
+) error {
+
+	_, err := us.ur.GetUserByID(ctx, id)
+
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return apierror.ErrUserNotFound
+		}
+
+		return apierror.ErrFailedDeleteUser
+	}
+
+	err = us.ur.DeleteUser(ctx, id)
+	if err != nil {
+		log.Println("Delete user error:", err)
+		return apierror.ErrFailedDeleteUser
+	}
+
+	return nil
+}
