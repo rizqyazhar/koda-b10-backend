@@ -10,6 +10,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
 	"github.com/rizqyazhar/koda-b10-backend/internal/config"
+	"github.com/rizqyazhar/koda-b10-backend/internal/middleware"
 	"github.com/rizqyazhar/koda-b10-backend/internal/router"
 )
 
@@ -19,6 +20,8 @@ func main() {
 	}
 
 	srv := gin.Default()
+
+	srv.Use(middleware.CORSMiddleware())
 
 	pool, err := config.DbConnect()
 	if err != nil {

@@ -124,3 +124,10 @@ POST /auth/logout
 Host: {{HOST}}
 Authorization: hello
 Content-Type: application/json
+
+### delete account
+
+DELETE /users/8edafb42-d75a-404f-b9e2-cb567fbcb061
+Host: {{HOST}}
+Authorization: hello
+Content-Type: application/json
