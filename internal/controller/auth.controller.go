@@ -111,3 +111,9 @@ func (ac *AuthController) Login(c *gin.Context) {
 	})
 }
 
+func (ac *AuthController) Logout(c *gin.Context) {
+	c.JSON(http.StatusOK, dto.Response{
+		Msg:     "logout success",
+		Success: true,
+	})
+}

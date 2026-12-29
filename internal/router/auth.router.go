@@ -17,4 +17,5 @@ func InitAuthRouter(srv *gin.Engine, pool *pgxpool.Pool) {
 	
 	auth.POST("/register", authController.Register)
 	auth.POST("/login", authController.Login)
+	auth.POST("/logout", authController.Logout)
 }
