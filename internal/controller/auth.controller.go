@@ -55,3 +55,59 @@ func (ac *AuthController) Register(c *gin.Context) {
 		Success: true,
 	})
 }
+
+func (ac *AuthController) Login(c *gin.Context) {
+	var loginReq dto.Login
+
+	// Validasi request JSON
+	if err := c.ShouldBindWith(&loginReq, binding.JSON); err != nil {
+		log.Println("Login validation error:", err.Error())
+
+		c.JSON(http.StatusBadRequest, dto.Response{
+			Msg:     err.Error(),
+			Success: false,
+		})
+		return
+	}
+
+	// Jalankan service login
+	err := ac.as.Login(c.Request.Context(), loginReq)
+
+	if err != nil {
+		log.Println("Login error:", err.Error())
+
+		switch {
+		case errors.Is(err, apierror.ErrUserNotFound),
+			errors.Is(err, apierror.ErrWrongPassword):
+
+			c.JSON(http.StatusUnauthorized, dto.Response{
+				Msg:     "email atau password salah",
+				Success: false,
+			})
+			return
+
+		case errors.Is(err, apierror.ErrFailedLogin):
+
+			c.JSON(http.StatusInternalServerError, dto.Response{
+				Msg:     "internal server error",
+				Success: false,
+			})
+			return
+
+		default:
+
+			c.JSON(http.StatusInternalServerError, dto.Response{
+				Msg:     "internal server error",
+				Success: false,
+			})
+			return
+		}
+	}
+
+	// Login berhasil
+	c.JSON(http.StatusOK, dto.Response{
+		Msg:     "Login Success",
+		Success: true,
+	})
+}
+

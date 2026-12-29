@@ -49,3 +49,37 @@ func (as *AuthService) CreateNewUser(ctx context.Context, registerRes dto.Regist
 
 	return nil
 }
+
+func (as *AuthService) Login(ctx context.Context, loginReq dto.Login) error {
+
+	user, err := as.ar.Getuser(ctx, loginReq.Email)
+
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return apierror.ErrUserNotFound
+		}
+
+		log.Println("Get user error:", err)
+		return apierror.ErrFailedLogin
+	}
+
+	log.Println("DEBUG: user ditemukan")
+	log.Println("DEBUG: hash length:", len(user.Password))
+
+	hc := a2id.NewRecommendedHashConfig()
+
+	err = hc.CompareHashAndPassword(user.Password, loginReq.Password)
+
+	if err != nil {
+		if errors.Is(err, apierror.ErrMismatchedHash) {
+			return apierror.ErrWrongPassword
+		}
+
+		log.Println("Password verification error:", err)
+		return apierror.ErrFailedLogin
+	}
+
+	log.Println("DEBUG: password cocok")
+
+	return nil
+}

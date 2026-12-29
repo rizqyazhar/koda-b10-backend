@@ -66,3 +66,26 @@ Content-Type: application/json
 	"genre_id": 3,
 	"director_id": 5
 }
+
+###
+
+POST /auth/login
+Host: {{HOST}}
+Content-Type: application/json
+
+{
+    "email": "aurel@gmail.com",
+    "password": "12345678"
+}
+
+###
+
+POST /auth/register
+Host: {{HOST}}
+Content-Type: application/json
+
+{
+  "fullname": "aurel",
+  "email": "aurel@gmail.com",
+  "password": "12345678"
+}

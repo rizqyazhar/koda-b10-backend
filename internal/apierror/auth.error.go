@@ -1,0 +1,12 @@
+package apierror
+
+import "errors"
+
+var (
+	ErrDuplicate     = errors.New("email already registered")
+	ErrFailedRegister = errors.New("failed to register user")
+
+	ErrUserNotFound  = errors.New("user not found")
+	ErrWrongPassword = errors.New("wrong password")
+	ErrFailedLogin   = errors.New("failed to login")
+)
