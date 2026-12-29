@@ -50,36 +50,41 @@ func (as *AuthService) CreateNewUser(ctx context.Context, registerRes dto.Regist
 	return nil
 }
 
-func (as *AuthService) Login(ctx context.Context, loginReq dto.Login) error {
+func (as *AuthService) Login(
+    ctx context.Context,
+    loginReq dto.Login,
+) (dto.UserInfo, error) {
 
-	user, err := as.ar.Getuser(ctx, loginReq.Email)
+    user, err := as.ar.Getuser(ctx, loginReq.Email)
 
-	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return apierror.ErrUserNotFound
-		}
+    if err != nil {
+        if errors.Is(err, pgx.ErrNoRows) {
+            return dto.UserInfo{}, apierror.ErrUserNotFound
+        }
 
-		log.Println("Get user error:", err)
-		return apierror.ErrFailedLogin
-	}
+        log.Println("Get user error:", err)
+        return dto.UserInfo{}, apierror.ErrFailedLogin
+    }
 
-	log.Println("DEBUG: user ditemukan")
-	log.Println("DEBUG: hash length:", len(user.Password))
+    hc := a2id.NewRecommendedHashConfig()
 
-	hc := a2id.NewRecommendedHashConfig()
+    err = hc.CompareHashAndPassword(
+        user.Password,
+        loginReq.Password,
+    )
 
-	err = hc.CompareHashAndPassword(user.Password, loginReq.Password)
+    if err != nil {
+        if errors.Is(err, apierror.ErrMismatchedHash) {
+            return dto.UserInfo{}, apierror.ErrWrongPassword
+        }
 
-	if err != nil {
-		if errors.Is(err, apierror.ErrMismatchedHash) {
-			return apierror.ErrWrongPassword
-		}
+        log.Println("Password verification error:", err)
+        return dto.UserInfo{}, apierror.ErrFailedLogin
+    }
 
-		log.Println("Password verification error:", err)
-		return apierror.ErrFailedLogin
-	}
-
-	log.Println("DEBUG: password cocok")
-
-	return nil
+    return dto.UserInfo{
+        ID:       user.Id,
+        Fullname: user.Fullname,
+        Email:    user.Email,
+    }, nil
 }

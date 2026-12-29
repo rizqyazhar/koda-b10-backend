@@ -57,58 +57,46 @@ func (ac *AuthController) Register(c *gin.Context) {
 }
 
 func (ac *AuthController) Login(c *gin.Context) {
-	var loginReq dto.Login
+    var loginReq dto.Login
 
-	// Validasi request JSON
-	if err := c.ShouldBindWith(&loginReq, binding.JSON); err != nil {
-		log.Println("Login validation error:", err.Error())
+    if err := c.ShouldBindJSON(&loginReq); err != nil {
+        c.JSON(http.StatusBadRequest, dto.Response{
+            Msg:     err.Error(),
+            Success: false,
+        })
+        return
+    }
 
-		c.JSON(http.StatusBadRequest, dto.Response{
-			Msg:     err.Error(),
-			Success: false,
-		})
-		return
-	}
+    user, err := ac.as.Login(
+        c.Request.Context(),
+        loginReq,
+    )
 
-	// Jalankan service login
-	err := ac.as.Login(c.Request.Context(), loginReq)
+    if err != nil {
+        log.Println("Login error:", err)
 
-	if err != nil {
-		log.Println("Login error:", err.Error())
+        if errors.Is(err, apierror.ErrUserNotFound) ||
+            errors.Is(err, apierror.ErrWrongPassword) {
 
-		switch {
-		case errors.Is(err, apierror.ErrUserNotFound),
-			errors.Is(err, apierror.ErrWrongPassword):
+            c.JSON(http.StatusUnauthorized, dto.Response{
+                Msg:     "email atau password salah",
+                Success: false,
+            })
+            return
+        }
 
-			c.JSON(http.StatusUnauthorized, dto.Response{
-				Msg:     "email atau password salah",
-				Success: false,
-			})
-			return
+        c.JSON(http.StatusInternalServerError, dto.Response{
+            Msg:     "internal server error",
+            Success: false,
+        })
+        return
+    }
 
-		case errors.Is(err, apierror.ErrFailedLogin):
-
-			c.JSON(http.StatusInternalServerError, dto.Response{
-				Msg:     "internal server error",
-				Success: false,
-			})
-			return
-
-		default:
-
-			c.JSON(http.StatusInternalServerError, dto.Response{
-				Msg:     "internal server error",
-				Success: false,
-			})
-			return
-		}
-	}
-
-	// Login berhasil
-	c.JSON(http.StatusOK, dto.Response{
-		Msg:     "Login Success",
-		Success: true,
-	})
+    c.JSON(http.StatusOK, dto.Response{
+        Msg:     "Login Success",
+        Success: true,
+        Data:    user,
+    })
 }
 
 func (ac *AuthController) Logout(c *gin.Context) {
